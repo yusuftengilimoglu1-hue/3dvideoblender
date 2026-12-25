@@ -247,12 +247,14 @@ def ex(f, d0=0., d1=0.):
     o = expo((f - 239 - d0) / 46) * (1 + .10 * ss((f - 270) / 74)); c = max(0, (f - (340 - d1)) / 20); return max(0, o * (1 - c ** 2.6))
 ORD = {"alt": 0, "bobin": .5, "pcb": 1, "plaka": 1.5, "anahtar": 2, "cerceve": 2.5, "tus": 0}
 for k, e in LY.items(): bake_keys(e, "location", ALL, lambda f, k=k: (0, 0, -K.PIV + K.LAY[k] * ex(f, 0, 5 - ORD[k])))
+def basma(f, pf): q = f - pf; return .046 * (ss((q + 2.5) / 2.5) if q <= 0 else 1 - ss((q - 1) / 4.5))
+for p in presses: bake_keys(bpy.data.objects["SAP_" + p["lab"]], "location", ALL, lambda f, pf=p["f"]: (0, 0, -basma(f, pf)))
 random.seed(33); pr = {(p["lab"]): p["f"] for p in presses}
 for k in caps + [dict(o=knob, x=7.5 * K.U, y=2 * K.U, lab="KNOB")]:
     o = k["o"]; b = o.location.copy(); dist = math.hypot(k["x"], k["y"]); ph = random.uniform(0, 6.28); amp = random.uniform(.0, .045); rv = [random.uniform(-.06, .06) for _ in range(3)]; pf = pr.get(k["lab"]) if k["lab"] != "KNOB" else None
     def loc(f, d=dist, ph=ph, amp=amp, b=b, pf=pf):
         e = ex(f, 6 - d * 3, 2.0 * (1 - d / 1.7)); z = b.z + e * (amp + .07 * (1 - d / 1.6) + .012 * sin(f / 13 + ph))
-        if pf: q = f - pf; z -= .046 * (ss((q + 2.5) / 2.5) if q <= 0 else 1 - ss((q - 1) / 4.5))
+        if pf: z -= basma(f, pf)
         return (b.x * (1 + .06 * e), b.y * (1 + .10 * e), z)
     bake_keys(o, "location", ALL, loc)
     if k["lab"] == "KNOB": bake_keys(o, "rotation_euler", ALL, lambda f: (0, 0, f * .012))

@@ -141,15 +141,20 @@ def build(presses, snap):
             for x in xs: b(last, x - h, yc - h, yc + h); last = x + h
             b(last, X, yc - h, yc + h)
     part("Plaka", "plaka", plate, [brassb])
+    basilan = {p["lab"] for p in presses}   # basilan tuslarin sapi ayri nesne: tusla birlikte iner, kapagi delmez
+    def sap(bm, x, y, mi=1):
+        for s in ((.052, .016), (.016, .052)): loft(bm, rect(*s, x, y), [(0, .003, .176), (0, .003, .222), (.002, .002, .224)], 2, cap1=True, mi=mi)
+        loft(bm, rect(.062, .062, x, y), [(0, .030, .176), (0, .030, .196), (.002, .028, .198)], 4, cap1=True, mi=mi)
     def switches(bm):
         for x, y, k in sw:
             a = len(bm.faces); c = lambda s: rect(s, s, x, y)
             loft(bm, c(.138), [(.006, .008, .062), (0, .010, .068), (0, .010, .130)], 3, cap0=True, mi=0)
             loft(bm, c(.152), [(0, .012, .130), (0, .012, .138), (.004, .012, .141), (.020, .014, .176), (.024, .012, .180)], 3, cap1=True, mi=0)
-            for s in ((.052, .016), (.016, .052)): loft(bm, rect(*s, x, y), [(0, .003, .176), (0, .003, .222), (.002, .002, .224)], 2, cap1=True, mi=1)
-            loft(bm, c(.062), [(0, .030, .176), (0, .030, .196), (.002, .028, .198)], 4, cap1=True, mi=1)
+            if k["lab"] not in basilan: sap(bm, x, y)
             loft(bm, c(.040), [(.001, .019, .046), (0, .020, .048), (0, .020, .064)], 4, cap0=True, mi=2)
     part("Anahtarlar", "anahtar", switches, [clear, stem, steel], 40)
+    for x, y, k in sw:
+        if k["lab"] in basilan: part("SAP_" + k["lab"], "anahtar", lambda bm: sap(bm, x, y, 0), [stem], 40)
     # PCB
     pm = mat("PCB", rough=.38, Coat_Weight=.3); t = NT(pm.node_tree); ti = t.n("ShaderNodeTexImage", image=img(pcb_texture())); tc = t.n("ShaderNodeTexCoord")
     t.l(tc.outputs["Generated"], ti.inputs[0]); t.l(ti.outputs[0], pm.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
