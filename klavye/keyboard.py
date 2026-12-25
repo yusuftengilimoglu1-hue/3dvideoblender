@@ -34,8 +34,8 @@ def led_group(presses, snap):
                     for k in fc.keyframe_points: k.interpolation = "LINEAR"
     # acilis suzulmesi: soldan saga f126-160
     sweep = t.smoothstep(t.m("SUBTRACT", t.m("MULTIPLY_ADD", F, .11, -126 * .11 - 1.9), X), 0, .5)
-    total = t.m("MULTIPLY", sweep, .55)
-    for x, y, f0, sp, amp, wid, tau in [(p["x"], p["y"], p["f"], .075, 2.2, .10, 12) for p in presses] + [(0, 0, snap, .13, 4.5, .22, 16)]:
+    total = t.m("MULTIPLY", sweep, .42)
+    for x, y, f0, sp, amp, wid, tau in [(p["x"], p["y"], p["f"], .075, 2.6, .09, 11) for p in presses] + [(0, 0, snap, .13, 4.5, .22, 16)]:
         d = t.m("SQRT", t.m("ADD", t.m("POWER", t.m("ABSOLUTE", t.m("SUBTRACT", X, x)), 2.), t.m("POWER", t.m("ABSOLUTE", t.m("SUBTRACT", Y, y)), 2.)))
         dt = t.m("SUBTRACT", F, f0); e = t.m("DIVIDE", t.m("SUBTRACT", d, t.m("MULTIPLY", dt, sp)), wid)
         w = t.m("EXPONENT", t.m("MULTIPLY", t.m("MULTIPLY", e, e), -1.)); dec = t.m("EXPONENT", t.m("DIVIDE", dt, -tau))
@@ -106,8 +106,8 @@ def build(presses, snap):
     font = bpy.data.fonts.load(os.path.join(HERE, "fonts", "Inter-SemiBold.otf"))
     M = {"a": mat("Tus krem", (.70, .61, .47), .52, bump=.10, bscale=260), "g": mat("Tus yesil", (.030, .075, .052), .50, bump=.10, bscale=260), "o": mat("Tus turuncu", (.72, .17, .030), .48, bump=.10, bscale=260),
          "yazi_a": mat("Yazi koyu", (.022, .045, .035), .55), "yazi_g": mat("Yazi krem", (.72, .62, .47), .5), "yazi_o": mat("Yazi krem2", (.85, .74, .58), .5)}
-    for k in "ago": add_led(M[k], 1.9, "alt")
-    add_led(M["yazi_g"], .55); add_led(M["yazi_o"], .5); add_led(M["yazi_a"], .22)
+    for k in "ago": add_led(M[k], 1.15, "alt")
+    add_led(M["yazi_g"], .55); add_led(M["yazi_o"], .5); add_led(M["yazi_a"], .05)
     alu = mat("Eloksal yesil", (.020, .050, .036), .34, .85, bump=.12, bscale=420); brass = mat("Pirinc", (.83, .53, .22), .24, 1., bump=.06, bscale=300)
     brassb = mat("Pirinc plaka", (.78, .47, .19), .33, 1.); add_led(brassb, .16)
     blk = mat("Siyah plastik", (.012, .012, .013), .42); stem = mat("Sap", (.85, .22, .03), .35); steel = mat("Celik", (.62, .62, .64), .22, 1.); foam = mat("Kopuk", (.035, .035, .038), .95)

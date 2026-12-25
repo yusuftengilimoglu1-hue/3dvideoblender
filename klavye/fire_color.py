@@ -3,7 +3,7 @@ import numpy as np, glob, os, json, sys
 from PIL import Image, ImageFilter
 from concurrent.futures import ProcessPoolExecutor
 B = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build"); K = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0
-X = [0, .06, .18, .38, .62, 1.0]; C = np.array([(0, 0, 0), (.10, .006, .0), (.46, .06, .004), (.92, .24, .022), (1, .52, .10), (1, .80, .36)])   # dogrusal renk
+X = [0, .06, .18, .38, .62, 1.0]; C = np.array([(0, 0, 0), (.10, .009, .0), (.46, .085, .004), (.92, .32, .020), (1, .62, .10), (1, .86, .34)])   # dogrusal renk
 def one(p):
     a = np.asarray(Image.open(p)).astype(np.float32); a /= 65535. if a.max() > 255 else 255.
     k = np.array([.25, .5, .25]);
