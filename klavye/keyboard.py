@@ -9,7 +9,7 @@ ROWS = [
     [("Ctrl", 1.25, "g"), ("Win", 1.25, "g"), ("Alt", 1.25, "g"), ("", 6.25, "a"), ("AltGr", 1, "g"), ("Fn", 1, "g"), ("Ctrl", 1, "g"), ("←", 1, "g"), ("↓", 1, "g"), ("→", 1, "g")],
 ]
 HGT = [.100, .093, .087, .087, .087]; SLOPE = [.13, .08, .0, -.06, -.08]
-LAY = {"tus": .60, "cerceve": .37, "anahtar": .235, "plaka": .14, "pcb": -.06, "bobin": -.19, "alt": -.36}
+LAY = {"tus": .66, "cerceve": .42, "anahtar": .26, "plaka": .15, "pcb": -.02, "bobin": -.20, "alt": -.40}
 
 def keys():
     out = []
@@ -49,7 +49,7 @@ def add_led(m, k, mask=None):
     v = t.m("MULTIPLY", g.outputs[0], k)
     if mask == "alt":   # yalnizca tusun alt etekleri parlasin
         tc = t.n("ShaderNodeTexCoord"); s = t.n("ShaderNodeSeparateXYZ"); t.l(tc.outputs["Object"], s.inputs[0])
-        v = t.m("MULTIPLY", v, t.m("POWER", t.smoothstep(s.outputs[2], .055, -.005), 2.))
+        v = t.m("MULTIPLY", v, t.m("POWER", t.smoothstep(s.outputs[2], .072, -.005), 2.))
     p.inputs["Emission Color"].default_value = AMB; t.l(v, p.inputs["Emission Strength"])
 
 def dish(q, d=.0075): q = max(0, min(1, q)); return -d * (1 - (1 - q) ** 2)
@@ -88,6 +88,8 @@ def keycap(K, mats, font):
     return me
 
 def pcb_texture():
+    p = os.path.join(B, "pcb.png")
+    if os.path.exists(p): return p
     from PIL import Image, ImageDraw
     rnd = random.Random(3); im = Image.new("RGB", (2048, 660), (8, 26, 20)); d = ImageDraw.Draw(im)
     for _ in range(420):
@@ -96,7 +98,7 @@ def pcb_texture():
             k = rnd.choice([(1, 0), (1, 1), (1, -1), (0, 1)]); n = rnd.randrange(2, 12) * 12; x += k[0] * n; y += k[1] * n; p.append((x, y))
         d.line(p, fill=(16, 52, 38), width=3)
         for q in (p[0], p[-1]): d.ellipse((q[0] - 5, q[1] - 5, q[0] + 5, q[1] + 5), fill=(190, 130, 55)); d.ellipse((q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2), fill=(5, 8, 7))
-    p = os.path.join(B, "pcb.png"); im.save(p); return p
+    im.save(os.path.join(B, "pcb.png")); return os.path.join(B, "pcb.png")
 
 def build(presses, snap):
     os.makedirs(B, exist_ok=True)
@@ -104,12 +106,12 @@ def build(presses, snap):
     font = bpy.data.fonts.load(os.path.join(HERE, "fonts", "Inter-SemiBold.otf"))
     M = {"a": mat("Tus krem", (.70, .61, .47), .52, bump=.10, bscale=260), "g": mat("Tus yesil", (.030, .075, .052), .50, bump=.10, bscale=260), "o": mat("Tus turuncu", (.72, .17, .030), .48, bump=.10, bscale=260),
          "yazi_a": mat("Yazi koyu", (.022, .045, .035), .55), "yazi_g": mat("Yazi krem", (.72, .62, .47), .5), "yazi_o": mat("Yazi krem2", (.85, .74, .58), .5)}
-    for k in "ago": add_led(M[k], 1.1, "alt")
-    add_led(M["yazi_g"], .55); add_led(M["yazi_o"], .5); add_led(M["yazi_a"], .10)
+    for k in "ago": add_led(M[k], 1.9, "alt")
+    add_led(M["yazi_g"], .55); add_led(M["yazi_o"], .5); add_led(M["yazi_a"], .22)
     alu = mat("Eloksal yesil", (.020, .050, .036), .34, .85, bump=.12, bscale=420); brass = mat("Pirinc", (.83, .53, .22), .24, 1., bump=.06, bscale=300)
     brassb = mat("Pirinc plaka", (.78, .47, .19), .33, 1.); add_led(brassb, .16)
     blk = mat("Siyah plastik", (.012, .012, .013), .42); stem = mat("Sap", (.85, .22, .03), .35); steel = mat("Celik", (.62, .62, .64), .22, 1.); foam = mat("Kopuk", (.035, .035, .038), .95)
-    clear = mat("Anahtar govde", (.30, .28, .25), .22, Coat_Weight=.6); add_led(clear, .45); copper = mat("Bakir", (.86, .36, .18), .22, 1.)
+    clear = mat("Anahtar govde", (.30, .28, .25), .22, Coat_Weight=.6); add_led(clear, .16); copper = mat("Bakir", (.86, .36, .18), .22, 1.)
     W, D = 16 * U, 5 * U; case = rect(W + .15, D + .15); R0 = .055; off = Vector((0, 0, -PIV))
     L = {k: empty("K_" + k, "Klavye", off, root) for k in LAY}
     def part(name, lay, build_fn, mats, ang=35, z=0):

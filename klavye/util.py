@@ -24,6 +24,8 @@ def img(path, data=False):
     if data: im.colorspace_settings.name = "Non-Color"
     return im
 
+def uvlayer(bm): return bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
+
 class NT:
     """Kisa yazim icin dugum yardimcisi."""
     def __init__(s, tree): s.t = tree
@@ -80,7 +82,7 @@ def texmat(name, tex, tile, grain="U", tint=(1, 1, 1), sat=1., val=1., rough=(0.
 
 def box_uv(bm, m, dims, seed=0, along=None):
     rnd = random.Random(seed); off = (rnd.random() * 7, rnd.random() * 7); tile = m.get("tile", 10); g = m.get("grain", "U")
-    L = along if along is not None else max(range(3), key=lambda i: dims[i]); uv = bm.loops.layers.uv.verify()
+    L = along if along is not None else max(range(3), key=lambda i: dims[i]); uv = uvlayer(bm)
     for f in bm.faces:
         k = max(range(3), key=lambda i: abs(f.normal[i])); ax = [i for i in range(3) if i != k]
         a = L if L in ax else ax[0]; b = [i for i in ax if i != a][0]
@@ -105,7 +107,7 @@ def box(name, dims, loc=(0, 0, 0), rot=(0, 0, 0), m=None, bevel=.05, c="Oda", se
 
 def gridbox(name, dims, loc, m, step=.16, strength=.35, c="Oda", rough=0.):
     """Yuzeyi kare kare bolunmus, yukseklik haritasiyla kabartilmis tas blok."""
-    bm = bmesh.new(); X, Y, Z = [d / 2 for d in dims]; tile = m["tile"]; uvl = bm.loops.layers.uv.verify(); o = [dims[0] * .37, dims[2] * .21]
+    bm = bmesh.new(); X, Y, Z = [d / 2 for d in dims]; tile = m["tile"]; uvl = uvlayer(bm); o = [dims[0] * .37, dims[2] * .21]
     faces = [((-X, -Y), (X, -Y)), ((X, -Y), (X, Y)), ((-X, Y), (-X, -Y))]; run = 0; cache = {}
     def V(x, y, z):
         k = (round(x, 4), round(y, 4), round(z, 4))
@@ -134,7 +136,7 @@ def gridbox(name, dims, loc, m, step=.16, strength=.35, c="Oda", rough=0.):
     return ob
 
 def tube(name, pts, radii, m, seg=24, c="Oda", rough=0., rfreq=.6, tile=None, closed_ends=True, loc=(0, 0, 0), parent=None):
-    pts = [Vector(p) for p in pts]; bm = bmesh.new(); uvl = bm.loops.layers.uv.verify(); tile = tile or m.get("tile", 10); rings = []; L = 0; Ls = []
+    pts = [Vector(p) for p in pts]; bm = bmesh.new(); uvl = uvlayer(bm); tile = tile or m.get("tile", 10); rings = []; L = 0; Ls = []
     up = Vector((0, 0, 1)); prevn = None
     for i, p in enumerate(pts):
         d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()

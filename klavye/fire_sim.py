@@ -39,34 +39,23 @@ if mode == "bake":
     sys.exit()
 # ---- render
 h = math.pi / 2
-mat = bpy.data.materials.new("fire"); mat.use_nodes = True; nt = mat.node_tree; nt.nodes.clear()
-N = nt.nodes.new; L = nt.links.new
+# Alev yogunlugu tek kanal (dogrusal, 16 bit) cizilir; renk post.py'de verilir.
+mat = bpy.data.materials.new("fire"); mat.use_nodes = True; nt = mat.node_tree; nt.nodes.clear(); N = nt.nodes.new; L = nt.links.new
 out = N("ShaderNodeOutputMaterial"); em = N("ShaderNodeEmission"); at = N("ShaderNodeAttribute"); at.attribute_name = "flame"
-ab = N("ShaderNodeVolumeAbsorption"); add = N("ShaderNodeAddShader")
-cr = N("ShaderNodeValToRGB"); e = cr.color_ramp.elements
-e[0].position = 0; e[0].color = (.9, .06, .004, 1); e[1].position = 1; e[1].color = (1, .62, .22, 1)
-x = e.new(.25); x.color = (1, .16, .012, 1); x = e.new(.6); x.color = (1, .36, .06, 1)
-mr = N("ShaderNodeMapRange"); mr.inputs[1].default_value = .04; mr.inputs[2].default_value = 1.0
-pw = N("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = 1.5
-mu = N("ShaderNodeMath"); mu.operation = "MULTIPLY"; mu.inputs[1].default_value = 42
-mb = N("ShaderNodeMath"); mb.operation = "MULTIPLY"; mb.inputs[1].default_value = 16
-L(at.outputs["Fac"], cr.inputs[0]); L(at.outputs["Fac"], mr.inputs[0]); L(mr.outputs[0], pw.inputs[0]); L(pw.outputs[0], mu.inputs[0])
-L(cr.outputs[0], em.inputs[0]); L(mu.outputs[0], em.inputs[1]); L(pw.outputs[0], mb.inputs[0]); L(mb.outputs[0], ab.inputs["Density"])
-ab.inputs["Color"].default_value = (0, 0, 0, 1)
-L(em.outputs[0], add.inputs[0]); L(ab.outputs[0], add.inputs[1]); L(add.outputs[0], out.inputs["Volume"])
+pw = N("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = 1.4; mu = N("ShaderNodeMath"); mu.operation = "MULTIPLY"; mu.inputs[1].default_value = 3.0
+L(at.outputs["Fac"], pw.inputs[0]); L(pw.outputs[0], mu.inputs[0]); L(mu.outputs[0], em.inputs[1]); L(em.outputs[0], out.inputs["Volume"])
 VDB = sorted(glob.glob(os.path.join(B, "fire_cache", "data", "*.vdb")))
 def load(f):
     for o in [o for o in S.objects if o.type == "VOLUME"]: v = o.data; bpy.data.objects.remove(o); bpy.data.volumes.remove(v)
-    v = bpy.data.volumes.new("v"); v.filepath = VDB[f - 1]; v.materials.append(mat); o = link(bpy.data.objects.new("v", v)); return o
-cam = bpy.data.cameras.new("c"); cam.type = "ORTHO"; cam.ortho_scale = 1.25; co = link(bpy.data.objects.new("c", cam))
-co.location = (0, -3, .60); co.rotation_euler = (h, 0, 0); S.camera = co
-r = S.render; r.engine = "CYCLES"; S.cycles.device = "CPU"; S.cycles.samples = 12; S.cycles.use_denoising = False
-S.cycles.max_bounces = 0; S.cycles.volume_step_rate = 1.0
-r.resolution_x = 512; r.resolution_y = 640; r.film_transparent = True; S.view_settings.view_transform = "Standard"
-r.image_settings.file_format = "PNG"; r.image_settings.color_mode = "RGBA"
-a, z = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (1, 480)
-os.makedirs(os.path.join(B, "fire"), exist_ok=True)
-for f in range(a, z + 1):
-    p = os.path.join(B, "fire", f"{f:04d}.png")
+    v = bpy.data.volumes.new("v"); v.filepath = VDB[f - 1]; v.materials.append(mat); o = link(bpy.data.objects.new("v", v)); o.location = (-.5, -.25, -.025)
+cam = bpy.data.cameras.new("c"); cam.type = "ORTHO"; cam.ortho_scale = 1.25; co = link(bpy.data.objects.new("c", cam)); co.location = (0, -3, .60); co.rotation_euler = (h, 0, 0); S.camera = co
+r = S.render; r.engine = "CYCLES"; S.cycles.device = "CPU"; S.cycles.samples = 14; S.cycles.use_denoising = False; S.cycles.max_bounces = 0; S.cycles.volume_step_rate = .6
+w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[1].default_value = 0
+r.resolution_x = 416; r.resolution_y = 520; S.view_settings.view_transform = "Raw"; S.display_settings.display_device = "sRGB"; r.use_persistent_data = False
+r.image_settings.file_format = "PNG"; r.image_settings.color_mode = "BW"; r.image_settings.color_depth = "16"
+a, z, st = (int(x) for x in sys.argv[3:6]) if len(sys.argv) > 5 else (1, 480, 1)
+os.makedirs(os.path.join(B, "fire_raw"), exist_ok=True)
+for f in range(a, z + 1, st):
+    p = os.path.join(B, "fire_raw", f"{f:04d}.png")
     if os.path.exists(p): continue
     load(f + PRE); r.filepath = p; bpy.ops.render.render(write_still=True)

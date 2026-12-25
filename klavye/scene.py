@@ -45,7 +45,7 @@ def wall_with_hole(name, origin, ux, W, holes, gable):
     def loop(ps): vs = [bm.verts.new((a, b, 0)) for a, b in ps]; E.extend(bm.edges.new((vs[i], vs[(i + 1) % len(vs)])) for i in range(len(vs)))
     loop(outer)
     for hx, hz, r in holes: loop([(hx + r * cos(2 * pi * k / 64), hz + r * sin(2 * pi * k / 64)) for k in range(64)])
-    bmesh.ops.triangle_fill(bm, edges=E, use_beauty=True, use_dissolve=False); uv = bm.loops.layers.uv.verify()
+    bmesh.ops.triangle_fill(bm, edges=E, use_beauty=True, use_dissolve=False); uv = uvlayer(bm)
     for f in bm.faces:
         for l in f.loops: a, b, _ = l.vert.co; l[uv].uv = (a / 15 + .13, b / 15)
     for v in bm.verts: a, b, _ = v.co; v.co = o + ux * a + Vector((0, 0, b))
@@ -118,12 +118,12 @@ log("Kutuk3", (FX - 1.5, fy - .5, fz + 1.35), (FX + 1.6, fy + .7, fz + 1.65), .3
 for i in range(7): x = FX - 2.4 + i * .8; tube("Izgara", [(x, fy - 1.5, fz + .85), (x, fy - 1.42, fz + .2), (x, fy + 1.2, fz + .2)], .07, M_iron, 8, "Ates")
 tube("Izgara", [(FX - 2.7, fy - 1.46, fz + .55), (FX + 2.7, fy - 1.46, fz + .55)], .06, M_iron, 8, "Ates")
 # alev kartlari (Mantaflow dizisi)
-fdir = os.path.join(B, "fire"); have = os.path.exists(os.path.join(fdir, "0001.png"))
+fdir = os.path.join(B, "fire"); have = os.path.exists(os.path.join(fdir, "0001.jpg"))
 def flame_card(i, x, y, w, h, off, flip, k):
     m = bpy.data.materials.new(f"Alev{i}"); m.use_nodes = True; m.surface_render_method = "BLENDED"; m.use_transparency_overlap = True; nt = m.node_tree; nt.nodes.clear(); t = NT(nt)
     out = t.n("ShaderNodeOutputMaterial"); em = t.n("ShaderNodeEmission"); tr = t.n("ShaderNodeBsdfTransparent"); add = t.n("ShaderNodeAddShader"); lp = t.n("ShaderNodeLightPath")
     if have:
-        im = bpy.data.images.load(os.path.join(fdir, "0001.png")); im.source = "SEQUENCE"; im.name = f"alev{i}"; ti = t.n("ShaderNodeTexImage", image=im, extension="CLIP")
+        im = bpy.data.images.load(os.path.join(fdir, "0001.jpg")); im.source = "SEQUENCE"; im.name = f"alev{i}"; ti = t.n("ShaderNodeTexImage", image=im, extension="CLIP")
         iu = ti.image_user; iu.frame_duration = 480; iu.frame_start = 1; iu.frame_offset = off; iu.use_cyclic = True; iu.use_auto_refresh = True
         c = t.mix(1., ti.outputs[0], ti.outputs[1], "MULTIPLY"); t.l(c, em.inputs[0])
     else: em.inputs[0].default_value = (1, .3, .05, 1)
@@ -147,7 +147,7 @@ def branch(name, p0, d, L, r0, depth=0):
         if depth and i > n * .3: tips.append((p.copy(), d.copy()))
         if depth < 2 and i > 2 and random.random() < (.32 if depth == 0 else .3): branch(name, p, d + Vector((random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(-.3, .6))) * .9, L * random.uniform(.25, .45), r0 * (1 - i / n) * .55 + .03, depth + 1)
     tube(name, pts, [r0 * (1 - .82 * i / n) + .02 for i in range(n + 1)], M_bark, 20 if depth == 0 else 8, "Agac", .15, 1.2, 6)
-branch("Dal", (TX + 1.5, TY - 1, 9.5), (1, -.25, .22), 17, 1.15); branch("Dal", (TX + 1.0, TY - 2, 7.2), (.35, -1, .30), 16, .9); branch("Dal", (TX + .8, TY + .5, 13), (.8, -.6, .5), 12, .8)
+branch("Dal", (TX + 1.5, TY - 1, 9.5), (1, -.25, .22), 17, 1.15); branch("Dal", (TX + 1.0, TY - 2, 8.6), (.25, -1, .42), 15, .9); branch("Dal", (TX + .8, TY + .5, 13), (.8, -.6, .5), 12, .8)
 M_leaf = mat("Yaprak", (.05, .12, .025), .55); t = NT(M_leaf.node_tree); p = M_leaf.node_tree.nodes["Principled BSDF"]; at = t.n("ShaderNodeVertexColor", layer_name="renk"); t.l(at.outputs[0], p.inputs["Base Color"]); p.inputs["Subsurface Weight"].default_value = .15
 vs, fs, cs = [], [], []
 def leaf(p, d, s):
@@ -155,6 +155,7 @@ def leaf(p, d, s):
     for a, w, dz in ((0, 0, 0), (.28, .26, .02), (.62, .24, -.03), (1, 0, -.16)):
         for sg in ((0,) if w == 0 else (-1, 0, 1)): vs.append(p + x * a * s + y_ * w * sg * s + z_ * (dz + abs(sg) * .06) * s); cs.append(g)
     fs.extend([(b, b + 2, b + 1), (b, b + 3, b + 2), (b + 1, b + 2, b + 5, b + 4), (b + 2, b + 3, b + 6, b + 5), (b + 4, b + 5, b + 7), (b + 5, b + 6, b + 7)])
+tips = [q for q in tips if q[0].z > 7.2]
 for p_, d_ in tips:
     for _ in range(9): leaf(p_ + Vector([random.gauss(0, .22) for _ in range(3)]), d_ + Vector([random.gauss(0, .8) for _ in range(3)]) + Vector((0, 0, -.35)), random.uniform(.42, .85))
 # sarmasik: baglama kirisi ve raf boyunca
@@ -234,8 +235,8 @@ def kz(f):
     return z + .035 * sin(2 * pi * f / 90) * ss((f - 140) / 30) - .10 * snapshock(f)
 def krot(f):
     up = ss((f - 122) / 45); w = ss((f - 140) / 30)
-    if f < 180: rx, rz, ry = .30 * up, -.10 * up, .055 * sin((f - 119) / 7.) * math.exp(-max(0, f - 119) / 16.) * (f > 119)
-    elif f < 240: rx, rz, ry = .16, .0, 0
+    if f < 180: rx, rz, ry = .40 * up, -.16 * up, .055 * sin((f - 119) / 7.) * math.exp(-max(0, f - 119) / 16.) * (f > 119)
+    elif f < 240: rx, rz, ry = .20, .10, 0
     elif f < 375: t_ = (f - 240) / 135; rx, rz, ry = lerp(.10, .16, t_), lerp(-.42, .30, ss(t_) * .6 + t_ * .4), 0
     else: t_ = (f - 375) / 105; rx, rz, ry = .42, lerp(.38, -.18, 1 - (1 - t_) ** 1.8), .0
     return (rx + .018 * sin(2 * pi * f / 110) * w + .05 * snapshock(f), ry + .014 * sin(2 * pi * f / 83 + 1) * w, rz)
@@ -248,11 +249,11 @@ ORD = {"alt": 0, "bobin": .5, "pcb": 1, "plaka": 1.5, "anahtar": 2, "cerceve": 2
 for k, e in LY.items(): bake_keys(e, "location", ALL, lambda f, k=k: (0, 0, -K.PIV + K.LAY[k] * ex(f, 0, 5 - ORD[k])))
 random.seed(33); pr = {(p["lab"]): p["f"] for p in presses}
 for k in caps + [dict(o=knob, x=7.5 * K.U, y=2 * K.U, lab="KNOB")]:
-    o = k["o"]; b = o.location.copy(); dist = math.hypot(k["x"], k["y"]); ph = random.uniform(0, 6.28); amp = random.uniform(.0, .15); rv = [random.uniform(-.24, .24) for _ in range(3)]; pf = pr.get(k["lab"]) if k["lab"] != "KNOB" else None
+    o = k["o"]; b = o.location.copy(); dist = math.hypot(k["x"], k["y"]); ph = random.uniform(0, 6.28); amp = random.uniform(.0, .045); rv = [random.uniform(-.06, .06) for _ in range(3)]; pf = pr.get(k["lab"]) if k["lab"] != "KNOB" else None
     def loc(f, d=dist, ph=ph, amp=amp, b=b, pf=pf):
-        e = ex(f, 6 - d * 3, 2.0 * (1 - d / 1.7)); z = b.z + e * (amp + .13 * (1 - d / 1.6) + .012 * sin(f / 13 + ph))
+        e = ex(f, 6 - d * 3, 2.0 * (1 - d / 1.7)); z = b.z + e * (amp + .07 * (1 - d / 1.6) + .012 * sin(f / 13 + ph))
         if pf: q = f - pf; z -= .034 * (ss((q + 2.5) / 2.5) if q <= 0 else 1 - ss((q - 1) / 4.5))
-        return (b.x * (1 + .10 * e), b.y * (1 + .16 * e), z)
+        return (b.x * (1 + .06 * e), b.y * (1 + .10 * e), z)
     bake_keys(o, "location", ALL, loc)
     if k["lab"] == "KNOB": bake_keys(o, "rotation_euler", ALL, lambda f: (0, 0, f * .012))
     else: bake_keys(o, "rotation_euler", ALL, lambda f, d=dist, rv=rv, ph=ph: tuple(r * ex(f, 6 - d * 3, 2.0 * (1 - d / 1.7)) * (1 + .25 * sin(f / 17 + ph)) for r in rv))
@@ -270,14 +271,14 @@ def field_mat():
     t.l(em.outputs[0], add.inputs[0]); t.l(tr.outputs[0], add.inputs[1]); t.l(add.outputs[0], out.inputs[0])
     for f in range(1, 481, 2):
         F.outputs[0].default_value = f * .33; F.outputs[0].keyframe_insert("default_value", frame=f)
-        P.outputs[0].default_value = 2.4 * ss((f - 119) / 14) * (1 - ss((f - 172) / 10)); P.outputs[0].keyframe_insert("default_value", frame=f)
+        P.outputs[0].default_value = 11 * ss((f - 119) / 14) * (1 - ss((f - 172) / 10)); P.outputs[0].keyframe_insert("default_value", frame=f)
     return m
 M_field = field_mat(); fld = empty("ALAN", "Klavye", (0, 0, PADH))
 for i in range(9):
     x = (i - 4) * .27
     for yy in (-.22, .22):
         L = 1.0; pts = [(x * (1 + .55 * sin(pi * q)), yy * (1 + 1.5 * sin(pi * q)), q * L) for q in [j / 24 for j in range(25)]]
-        o = tube(f"Alan{i}", pts, .0042, M_field, 6, "Klavye", closed_ends=False, tile=1., parent=fld); o.visible_shadow = False
+        o = tube(f"Alan{i}", pts, .0052, M_field, 6, "Klavye", closed_ends=False, tile=1., parent=fld); o.visible_shadow = False
 bake_keys(fld, "scale", ALL, lambda f: (1, 1, max(.001, kz(f) - K.PIV - PADH)))
 
 # ---------------------------------------------------------------- toz zerreleri + kivilcim
@@ -319,7 +320,7 @@ mg = light("Miknatis isigi", "AREA", (0, 0, PADH + .02), (0, 0, 3), 0, CY[:3], s
 # mum alevleri
 w = bpy.data.worlds.new("Gece"); S.world = w; w.use_nodes = True; t = NT(w.node_tree); bg = w.node_tree.nodes["Background"]; env = t.n("ShaderNodeTexEnvironment", image=img(os.path.join(A, "hdri", "pond_bridge_night.hdr"))); mp = t.n("ShaderNodeMapping"); tc = t.n("ShaderNodeTexCoord")
 t.l(tc.outputs["Generated"], mp.inputs[0]); mp.inputs["Rotation"].default_value = (0, 0, 2.2); t.l(mp.outputs[0], env.inputs[0]); lp = t.n("ShaderNodeLightPath")
-c = t.mix(lp.outputs["Is Camera Ray"], (.011, .010, .012, 1), t.mix(1., env.outputs[0], (1.5, 2.0, 3.2, 1), "MULTIPLY")); t.l(c, bg.inputs[0])
+c = t.mix(lp.outputs["Is Camera Ray"], (.026, .021, .020, 1), t.mix(1., env.outputs[0], (.55, .85, 1.7, 1), "MULTIPLY")); t.l(c, bg.inputs[0])
 
 # ---------------------------------------------------------------- kameralar
 def cam(name, lens, fst, pos, tgt, foc, f0, f1):
@@ -334,12 +335,13 @@ def cam(name, lens, fst, pos, tgt, foc, f0, f1):
     bake_keys(cd, "dof.focus_distance", fr, fd); mk = S.timeline_markers.new(name, frame=f0); mk.camera = o; return o
 mixv = lambda a, b, t: tuple(lerp(x, y, t) for x, y in zip(a, b)); eo = lambda u: 1 - (1 - max(0, min(1, u))) ** 2
 c1 = cam("K1", 27, .45, lambda u, f: mixv((-7.8, -17.5, 5.6), (-2.3, -8.2, 2.5), ss(u) * .55 + u * .45), lambda u, f: mixv((1.5, 8, 1.6), (.35, 2, .55), u), lambda u, f: (0, 0, .4), 1, 120)
-c2 = cam("K2", 40, .30, lambda u, f: mixv((-1.35, -4.4, .55), (-.75, -4.9, 1.05), eo(u)), lambda u, f: (0, 0, lerp(.42, kz(f) - .12, .8)), lambda u, f: (-.1, -.45, kz(f)), 120, 180)
+c2 = cam("K2", 40, .30, lambda u, f: mixv((-1.35, -4.5, .95), (-.75, -5.0, 1.65), eo(u)), lambda u, f: (0, 0, lerp(.42, kz(f) - .12, .8)), lambda u, f: (-.1, -.45, kz(f)), 120, 180)
 def macro_t(u): return (lerp(-.42, .28, ss(u)), -.05, 0)
-c3 = cam("K3", 58, .34, lambda u, f: (lerp(-1.05, .75, ss(u)), -2.15, kz(f) + .95), lambda u, f: (macro_t(u)[0], .10, kz(f) + .10), lambda u, f: (macro_t(u)[0], -.02, kz(f) + .14), 180, 240)
+c3 = cam("K3", 50, .62, lambda u, f: (lerp(-1.25, .35, ss(u)), -1.75, kz(f) + .86), lambda u, f: (macro_t(u)[0], .04, kz(f) + .12), lambda u, f: (macro_t(u)[0], .0, kz(f) + .14), 180, 240)
 c4 = cam("K4", 44, .42, lambda u, f: (lerp(-1.5, 1.3, ss(u)), lerp(-5.6, -5.0, u), kz(f) + lerp(1.0, .75, u)), lambda u, f: (0, 0, kz(f) + .10 * min(1, ex(f) + .0)), lambda u, f: (0, -.3, kz(f) + .1), 240, 375)
 c5 = cam("K5", 45, .36, lambda u, f: mixv((1.35, -4.3, 3.0), (-.35, -5.9, 2.85), eo(u)), lambda u, f: (lerp(.1, 0, u), 0, kz(f) + .02), lambda u, f: (0, -.25, kz(f) + .08), 375, 480)
 S.camera = c1
+for n in ('Dolgu', 'Oda sicak sol', 'Oda sicak sag', 'Raf isigi', 'Ates halka', 'Ahsap fener'): bpy.data.objects[n].data.use_shadow = False
 
 # ---------------------------------------------------------------- render + kompozisyon
 r = S.render; r.engine = "BLENDER_EEVEE"; r.resolution_x, r.resolution_y = 2560, 1440; e = S.eevee
@@ -354,13 +356,6 @@ gl.inputs["Threshold"].default_value = 1.6; gl.inputs["Strength"].default_value 
 t.l(rl.outputs["Image"], gl.inputs["Image"]); t.l(gl.outputs["Image"], go.inputs[0]); S.compositing_node_group = g; r.use_compositing = True
 r.image_settings.file_format = "PNG"; r.image_settings.color_depth = "8"; r.image_settings.compression = 15
 bpy.context.preferences.system.gpu_backend = "VULKAN"
-bpy.ops.file.make_paths_absolute() if False else None
-for im in bpy.data.images:
-    if im.source == "FILE" and im.filepath and not im.packed_file: im.pack()
-for f_ in bpy.data.fonts:
-    if not f_.packed_file: 
-        try: f_.pack()
-        except RuntimeError: pass
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(B, "sahne.blend"), compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(B, "sahne.blend"), compress=False)
 bpy.ops.file.make_paths_relative(); bpy.ops.wm.save_mainfile(compress=True)
 print("KAYDEDILDI", round(os.path.getsize(os.path.join(B, "sahne.blend")) / 1e6), "MB", "ucgen", sum(len(o.data.polygons) for o in S.objects if o.type == "MESH"))
