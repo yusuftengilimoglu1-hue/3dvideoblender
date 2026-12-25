@@ -9,13 +9,15 @@ p.get_devices()
 for d in p.devices: d.use = d.type == 'OPTIX'
 print('AYGIT', [(d.name, d.type, d.use) for d in p.devices], flush=True)
 assert any(d.use for d in p.devices)
-c = s.cycles; c.device = 'GPU'; c.samples = spp; c.denoiser = 'OPTIX'; c.adaptive_threshold = 0.02 if pct > 50 else 0.08
+c = s.cycles; c.device = 'GPU'; c.samples = spp; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_use_gpu = True; c.denoising_prefilter = 'FAST'; c.adaptive_threshold = float(os.environ.get('ESIK', 0.04)) if pct > 50 else 0.08
+c.max_bounces = int(os.environ.get('SEK', 8)); c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 5
 c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
 s.render.resolution_percentage = pct
 s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_depth = '8'; s.render.image_settings.compression = 15
 os.makedirs(out, exist_ok=True)
+st = int(os.environ.get('ADIM', 1))
 a, b = (int(sys.argv[5]), int(sys.argv[6])) if len(sys.argv) > 6 else (1, s.frame_end)
-for f in range(a, b + 1):
+for f in range(a, b + 1, st):
     fp = f'{out}/s{n}_{f:04d}.png'
     if os.path.exists(fp) and os.path.getsize(fp) > 1000: continue
     t = time.time(); s.frame_set(f); s.render.filepath = os.path.abspath(out) + '/tmp_' + n + '.png'

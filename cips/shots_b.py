@@ -121,7 +121,7 @@ def shot5():
 # 6 ------------------------------------------------ kizartma
 def shot6():
     F = 210
-    reset(F)
+    reset(F, exposure=-.4)
     world((1, .7, .4), (.12, .05, .02), .45)
     factory(wall=(.16, .05, .03), floor=(.12, .07, .05), accent=(1, .4, .03), y=12, seed=12, lamp=(1, .75, .45))
     area((-3, 4.5, 4.5), (0, 0, 0), 2.6, 620, (1, .8, .5))
@@ -345,7 +345,7 @@ def shot8():
         rods = [tube('rod', [(qx, 0, 0), (qx, 3.2, 0)], .06, st) for qx in ((-.93, .93) if sg < 0 else (-.5, .5))]
         for r_ in rods: r_.parent = j
         op = 1 - (curve01(fr, 32, 44) - curve01(fr, 58, 70)) - (curve01(fr, 122, 136) - curve01(fr, 150, 162))
-        bake_curves(j, 'location', fr, np.stack([0 * fr + P, sg * (.19 + 1.05 * op), 0 * fr + jz], 1))
+        bake_curves(j, 'location', fr, np.stack([0 * fr + P, sg * (.19 + .75 * op), jz + 1.0 * curve01(op, .35, 1)], 1))
     for sg in (-1, 1): box('post', (.35, .35, 9), (P + sg * 1.35, 1.9, 0), plain('dark', (.08, .08, .1), .4), .05)
     box('head', (3.4, .6, .7), (P, 1.9, 2.4), yel, .08)
     # dolum: cipsler ve aciktaki paketin icindeki yigin
@@ -394,18 +394,20 @@ def shot9():
     op = np.where(fr < 41, 0, 1 - np.exp(-(fr - 41) / 1.6)); bake_curves(me.shape_keys, 'key_blocks["Open"].value', fr, op * .95)
     cm = chip_mat('chipS', 1); ms = [chip_mesh(700 + i, R=.40, rings=13, seg=52) for i in range(14)]; rng = np.random.default_rng(11)
     top = 2.27 * S - .25; gz = 3.0
-    for i in range(74):
+    for i in range(100):
         c = obj('c', ms[i % 14], cm); prop(c, 'fry', rng.uniform(.9, 1)); prop(c, 'spice', .7); c.scale = (rng.uniform(.85, 1.1),) * 3
         t0 = 41.5 + rng.exponential(7); a = rng.uniform(0, 6.28); h = rng.uniform(.25, 1.0); vz = rng.uniform(2.6, 5.3)
         vx, vy = h * math.cos(a) * 1.7, h * math.sin(a) * 1.35 - .3
-        t = np.clip((fr - t0) / 30, 0, None); zz = top + vz * t - .5 * gz * t * t; rest = .10 + rng.uniform(0, .05)
-        T = (vz + math.sqrt(vz * vz + 2 * gz * (top - rest))) / gz
+        late = i >= 74  # sonradan suzulen cipsler
+        if late: t0 = 108 + (i - 74) * 3.6; vz = 0.0; vx, vy = rng.uniform(-1.3, 1.3), rng.uniform(-.9, 1.1)
+        t = np.clip((fr - t0) / 30, 0, None); tz = top + (3.4 if late else 0); zz = tz + vz * t - .5 * gz * t * t; rest = .10 + rng.uniform(0, .05)
+        T = (vz + math.sqrt(vz * vz + 2 * gz * (tz - rest))) / gz
         tt = np.minimum(t, T); zz = np.where(t >= T, rest, zz)
         x, y = vx * tt * 1.15, vy * tt * 1.15 
         # paketin icinden gecmesin
         far = math.hypot(vx, vy) * T * 1.15
         if far < 1.35: x, y = x * 1.35 / max(far, .2), y * 1.35 / max(far, .2)
-        bake_curves(c, 'location', fr, np.stack([x, y, np.where(fr < t0, top - .9, zz)], 1))
+        bake_curves(c, 'location', fr, np.stack([x, y, np.where(fr < t0, (9 if late else top - .9), zz)], 1))
         w = rng.uniform(-3.2, 3.2, 3); r0 = rng.uniform(0, 6, 3); e = r0 + tt[:, None] * w
         fl = curve01(t, T - .25, T + .02)[:, None]; e = e * (1 - fl) + np.array([.15 * math.sin(i), .15 * math.cos(i * 2), e[-1, 2]]) * fl
         quat_track(c, fr, e)
@@ -418,6 +420,6 @@ def shot9():
     # one gelen tek cips
     c = obj('star', chip_mesh(801, R=.46, rings=18, seg=80), cm); prop(c, 'fry', .97); prop(c, 'spice', .7)
     g = curve01(fr, 60, 128); p = np.stack([0 * fr + .25 * np.sin(g * 3.1), -g * 4.3, top - .6 + 1.9 * np.sin(np.clip(g, 0, 1) * 2.2) * 1.0 - .75 * g + .05 * np.sin(fr * .09)], 1); bake_curves(c, 'location', fr, p)
-    quat_track(c, fr, np.stack([1.15 + 0 * fr - (1 - g) * 5 + .12 * np.sin(fr * .05), .25 * np.sin(fr * .06), (1 - g) * 4 + .3 * np.sin(fr * .045)], 1))
+    quat_track(c, fr, np.stack([1.15 + 0 * fr - (1 - g) * 5 + .12 * np.sin(fr * .05), .25 * np.sin(fr * .06), (1 - g) * 4 + np.clip(fr - 118, 0, None) * .035], 1))
     c.hide_render = True; c.keyframe_insert('hide_render', frame=1); c.hide_render = False; c.keyframe_insert('hide_render', frame=60)
     camera([(1, (0, -8.6, 1.5), (0, 0, 1.6)), (40, (0, -8.0, 1.6), (0, 0, 1.6)), (56, (0, -9.0, 1.9), (0, 0, 2.0)), (130, (0, -8.8, 2.1), (0, 0, 2.0), 5.6), (F, (.25, -8.2, 2.1), (0, 0, 2.05), 4.95)], 42, 2.6)

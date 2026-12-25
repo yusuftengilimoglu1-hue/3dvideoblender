@@ -28,7 +28,8 @@ def shot1():
     area((-4, -5, 6), (0, 0, 0), 3.5, 900, (1, .93, .82))
     area((5, 1, 3), (0, 0, 0), 2, 650, (1, .8, .55), 5)
     area((-3, 5, 1), (0, 0, .5), 2.5, 500, (1, .7, .4))
-    area((0, -6, -2), (0, 0, 0), 3, 120)
+    area((0, -6, -3), (0, 0, 0), 3, 420, (1, .82, .55))
+    area((1.5, -7, 1), (0, 0, 0), 2.5, 160, (1, .88, .7))
     fr = np.arange(0, F + 2)
     cut = 24
     pm = potato_mat()
@@ -62,18 +63,18 @@ def shot1():
         c = obj(f'c{i}', chip_mesh(100 + i, key=True), cm)
         d1 = curve01(fr, cut, cut + 14 + i * .3)
         burst = np.clip((fr - 54 - rng.uniform(0, 3)) / 30, 0, None)
-        ang, rad = rng.uniform(0, 6.28), rng.uniform(1.3, 2.9)
-        dirv = np.array([math.cos(ang) * rad * .75, -rng.uniform(1.5, 5.5), math.sin(ang) * rad * 1.25 + .3])
+        ang, rad = rng.uniform(0, 6.28), rng.uniform(1.0, 2.4)
+        dirv = np.array([math.cos(ang) * rad * .75, -rng.uniform(1.0, 4.2), math.sin(ang) * rad * 1.25 + .3])
         px = x * (1 + 1.05 * d1) * (1 - .45 * d1)
         fan = d1 * (i - n / 2 + .5) / n
         pos = np.stack([px + 0 * fr, .25 * np.sin(fan * 5), fan * 3.1], 1)
-        e = 1 - np.exp(-3.4 * burst)
+        e = 1 - np.exp(-2.2 * burst)
         pos = pos + e[:, None] * dirv * 1.05 + np.stack([0 * fr, 0 * fr, -.35 * burst ** 2], 1)
         bake_curves(c, 'location', fr, pos)
         sp = rng.uniform(-3, 3, 3)
         base = np.stack([0 * fr, math.pi / 2 - .75 * d1, d1 * .35 + 0 * fr], 1)
         base[:, 0] = -(fr - cut) * .06 * (fr > cut) * (1 - .6 * d1)
-        quat_track(c, fr, base + (e * 1.2)[:, None] * sp)
+        quat_track(c, fr, base + (e * 1.1 + burst * .45)[:, None] * sp)
         sc = r0 * (1 - d1) + 1.12 * d1
         bake_curves(c, 'scale', fr, np.stack([sc * (1 - .0 * d1)] * 3, 1) * np.array([1, 1, 1]))
         g = curve01(fr, 38 + abs(fan[-1]) * 8, 54 + abs(fan[-1]) * 8)
@@ -242,7 +243,7 @@ def shot3():
 # 4 ------------------------------------------------ soyma
 def shot4():
     F = 135
-    reset(F)
+    reset(F, exposure=-.3)
     world((.6, .85, .8), (.05, .16, .15), .5)
     factory(wall=(.02, .24, .21), floor=(.06, .13, .12), y=12, seed=6)
     area((-3, -3.5, 6), (0, 0, 0), 2.5, 700, (1, .97, .92))
