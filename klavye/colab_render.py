@@ -12,6 +12,7 @@ except Exception as e: print("gpu?", e, flush=True)
 for f in fr:
     p = os.path.join(out, f"{f:04d}.png")
     if os.path.exists(p) and os.path.getsize(p) > 1000: continue
+    S.render.use_motion_blur = f not in (119, 120, 179, 180, 239, 240, 374, 375)   # plan gecisi: klavye yer degistirir, cift goruntu olmasin
     t = time.time(); S.frame_set(f); S.render.filepath = p + ".tmp.png"; bpy.ops.render.render(write_still=True); os.replace(p + ".tmp.png", p); print("KARE", f, round(time.time() - t, 2), flush=True)
 '''
 if M == "hazirla":
