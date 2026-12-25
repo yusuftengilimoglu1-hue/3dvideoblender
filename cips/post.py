@@ -91,7 +91,7 @@ if __name__ == '__main__':
         fs = list(map(int, sys.argv[3].split(','))); s = Image.new('RGB', (len(fs) * 300, int(300 * H / W)))
         for i, g in enumerate(fs): s.paste(Image.frombytes('RGB', (W, H), frame(g)).resize((300, s.height), Image.LANCZOS), (i * 300, 0))
         s.save(OUT, quality=90); sys.exit()
-    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-i', 'build/audio.wav', '-c:v', 'libx264', '-preset', 'medium', '-crf', CRF, '-maxrate', '28M', '-bufsize', '40M', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-af', 'loudnorm=I=-14:TP=-1.2:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-shortest', OUT], stdin=subprocess.PIPE)
+    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-i', 'build/audio_son.wav', '-c:v', 'libx264', '-preset', 'medium', '-crf', CRF, '-maxrate', '28M', '-bufsize', '40M', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-af', 'loudnorm=I=-14:TP=-1.2:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-shortest', OUT], stdin=subprocess.PIPE)
     with ThreadPoolExecutor(4) as ex:
         for i in range(0, TOT, 24):
             for b in ex.map(frame, range(i, min(TOT, i + 24))): p.stdin.write(b)
