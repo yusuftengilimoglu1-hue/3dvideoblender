@@ -3,6 +3,12 @@ import sys, os, time, bpy
 n, pct, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 bpy.ops.wm.open_mainfile(filepath=f'shot{n}.blend')
 s = bpy.context.scene
+if n == '6':  # yag: lambanin sert yansimasi yirtik kagit gibi duruyordu, dalgalar dilimlerin kenarini ortuyordu
+    o = s.objects['oil']; o.location.z = -.045
+    for m, q in zip([m for m in o.modifiers if m.type == 'DISPLACE'], (.55, .55, .7)): m.strength *= q
+    next(x for x in o.active_material.node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Roughness'].default_value = .12
+    for l in s.objects:
+        if l.type == 'LIGHT' and abs(l.location.x + 3) < .1 and abs(l.location.y - 4.5) < .1: l.visible_glossy = False; print('YAMA', l.name, flush=True)
 p = bpy.context.preferences.addons['cycles'].preferences
 p.compute_device_type = 'OPTIX'
 p.get_devices()
