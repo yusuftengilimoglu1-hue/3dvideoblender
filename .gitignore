@@ -1,0 +1,5 @@
+.venv/
+cips/build/
+cips/out/
+__pycache__/
+*.blend1
