@@ -340,7 +340,7 @@ c2 = cam("K2", 40, .30, lambda u, f: mixv((-1.35, -4.5, .95), (-.75, -5.0, 1.65)
 def macro_t(u): return (lerp(-.60, .42, ss((u - .12) / .78)), -.05, 0)
 c3 = cam("K3", 43, .72, lambda u, f: (lerp(-1.15, .30, ss((u - .08) / .84)), -1.80, kz(f) + .95), lambda u, f: (macro_t(u)[0], .04, kz(f) + .12), lambda u, f: (macro_t(u)[0], .0, kz(f) + .14), 180, 240)
 c4 = cam("K4", 44, .42, lambda u, f: (lerp(-1.5, 1.3, ss(u)), lerp(-5.6, -5.0, u), kz(f) + lerp(1.55, 1.2, u)), lambda u, f: (0, 0, kz(f) + .10 * min(1, ex(f) + .0)), lambda u, f: (0, -.3, kz(f) + .1), 240, 375)
-c5 = cam("K5", 45, .36, lambda u, f: mixv((1.35, -4.3, 3.0), (-.35, -5.9, 2.85), eo(u)), lambda u, f: (lerp(.1, 0, u), 0, kz(f) + .02), lambda u, f: (0, -.25, kz(f) + .08), 375, 480)
+c5 = cam("K5", 45, .36, lambda u, f: mixv((1.10, -5.15, 3.1), (-.35, -5.9, 2.85), eo(u)), lambda u, f: (lerp(.1, 0, u), 0, kz(f) + .02), lambda u, f: (0, -.25, kz(f) + .08), 375, 480)
 S.camera = c1
 for n in ('Dolgu', 'Oda sicak sol', 'Oda sicak sag', 'Raf isigi', 'Ates halka', 'Ahsap fener'): bpy.data.objects[n].data.use_shadow = False
 

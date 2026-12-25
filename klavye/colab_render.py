@@ -31,6 +31,7 @@ elif M == "kur":      # paketi ac, varliklari indir, sahneyi kur
 else:
     open(R + "/work.py", "w").write(WORK); k = os.environ["KARE"]; fr = list(range(int(k.split("-")[0]), int(k.split("-")[1]) + 1)) if "-" in k else [int(x) for x in k.split(",")]
     n = int(os.environ.get("PARCA", 1)); out = R + ("/kareler" if M == "render" else "/test"); be = os.environ.get("ARKA", "vulkan"); env = dict(os.environ)
+    if sh("pgrep -fc 'blender.*work.py' | cat").stdout.strip() not in ("0", "1"): sys.exit("ZATEN CALISIYOR: ikinci is bellegi doldurur, baslatilmadi")
     if M == "test": sh(f"rm -rf {out}")
     if M == "render": fr.sort(key=lambda f: ([0, 4, 2, 6, 1, 5, 3, 7].index(f % 8), f))   # once seyrek taslak, sonra aralar
     ps = [subprocess.Popen(f"{BL} -b --gpu-backend {be} {R}/build/sahne.blend -P {R}/work.py -- {','.join(map(str, fr[i::n]))} {os.environ.get('OLCEK', 100)} {os.environ.get('ORNEK', 64)} {out} > {R}/log{i}.txt 2>&1", shell=True, start_new_session=True) for i in range(n)]

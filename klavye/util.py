@@ -96,7 +96,7 @@ def box(name, dims, loc=(0, 0, 0), rot=(0, 0, 0), m=None, bevel=.05, c="Oda", se
         L = max(range(3), key=lambda i: dims[i])
         bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if abs((e.verts[0].co - e.verts[1].co)[L]) > .9 * dims[L]], cuts=cuts, use_grid_fill=True)
         for v in bm.verts:
-            q = noise.noise_vector(v.co * .35 + Vector((hash(name) % 97, 0, 0))); q[L] = 0; v.co += q * wob
+            q = noise.noise_vector(v.co * .35 + Vector((sum(map(ord, name)) % 97, 0, 0))); q[L] = 0; v.co += q * wob
     if bevel: bmesh.ops.bevel(bm, geom=[e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > .8], offset=bevel, segments=segs, profile=.6, affect="EDGES", clamp_overlap=True)
     bm.normal_update()
     seed = seed if seed is not None else sum(map(ord, name)) * 31 + len(bpy.data.meshes)
