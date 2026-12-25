@@ -1,0 +1,6 @@
+"""kullanim: python preview.py olcek ornek kare[,kare...] cikti_klasoru"""
+import bpy, sys, os
+bpy.context.preferences.system.gpu_backend = "VULKAN"
+bpy.ops.wm.open_mainfile(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), "build", "sahne.blend")); S = bpy.context.scene
+S.render.resolution_percentage = int(sys.argv[1]); S.eevee.taa_render_samples = int(sys.argv[2]); os.makedirs(sys.argv[4], exist_ok=True)
+for f in map(int, sys.argv[3].split(",")): S.frame_set(f); S.render.filepath = os.path.join(sys.argv[4], f"{f:04d}.png"); bpy.ops.render.render(write_still=True)
