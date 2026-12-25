@@ -12,6 +12,6 @@ cd /content/cips; setsid nohup bash queue.sh >/dev/null 2>&1 &
 echo KURULDU
 X
 tar cf build/up.tar -C build atla.txt $(cd build; ls shot*.blend) -C .. render.py queue.sh pack.py
-timeout 90 $C upload -s cips build/up.tar /content/up.tar </dev/null | tail -1; timeout 30 $C upload -s cips build/setup.sh /content/setup.sh </dev/null | tail -1
-timeout 30 $C restart-kernel -s cips </dev/null | tail -1 || true
-echo 'import subprocess; subprocess.Popen("bash /content/setup.sh > /content/setup.log 2>&1", shell=True, stdin=subprocess.DEVNULL, start_new_session=True); print("basladi")' | timeout 60 $C exec -s cips | tail -1
+timeout 90 $C upload -s ${OTURUM:-cips} build/up.tar /content/up.tar </dev/null | tail -1; timeout 30 $C upload -s ${OTURUM:-cips} build/setup.sh /content/setup.sh </dev/null | tail -1
+timeout 30 $C restart-kernel -s ${OTURUM:-cips} </dev/null | tail -1 || true
+echo 'import subprocess; subprocess.Popen("bash /content/setup.sh > /content/setup.log 2>&1", shell=True, stdin=subprocess.DEVNULL, start_new_session=True); print("basladi")' | timeout 60 $C exec -s ${OTURUM:-cips} | tail -1
